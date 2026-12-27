@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driver Drowsiness Detection | DriveSafe AI</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header>
+  <a class="logo" href="#dashboard"><span>◉</span> Driver Drowsiness Detection</a>
+  <nav>
+    <a href="#dashboard">Dashboard</a><a href="#monitoring">Live Monitoring</a>
+    <a href="#analysis">AI Analysis</a><a href="#analytics">Analytics</a>
+    <a href="#history">History</a><a href="#alerts">Alerts</a>
+    <a href="#reports">Reports</a><a href="#settings">Settings</a>
+  </nav>
+  <div id="system" class="pill">Checking…</div>
+</header>
+
+<main>
+<div id="banner" class="banner" role="alert" hidden></div>
+
+<section data-view="dashboard monitoring">
+  <div id="state" class="state idle" aria-live="polite">
+    <strong id="stateName">NOT MONITORING</strong>
+    <span id="stateText">Click Start Monitoring to begin.</span>
+  </div>
+  <div class="cards">
+    <div class="card"><b id="cEye">—</b><small>Eye status</small></div>
+    <div class="card"><b id="cRisk">—</b><small>Current risk level</small></div>
+    <div class="card"><b id="cAlerts">0</b><small>Drowsiness alerts</small></div>
+    <div class="card"><b id="cTime">00:00</b><small>Monitoring duration</small></div>
+  </div>
+  <div class="split">
+    <div class="panel">
+      <div class="stage" id="stage">
+        <video id="video" autoplay muted playsinline></video>
+        <canvas id="overlay"></canvas>
+        <p id="placeholder">Camera is off</p>
+      </div>
+      <div class="buttons">
+        <button id="start" class="primary">Start Monitoring</button>
+        <button id="stop" disabled>Stop Monitoring</button>
+        <button id="testAlarm">Test alarm</button>
+        <select id="cameraPick" class="cameras" aria-label="Camera"><option value="">Default camera</option></select>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Current detection</h3>
+      <dl>
+        <dt>Face</dt><dd id="dFace">—</dd>
+        <dt>Drowsiness score</dt><dd><span id="dScore">—</span><div class="meter"><i id="scoreBar"></i></div></dd>
+        <dt>Eyes closed for</dt><dd id="dClosure">—</dd>
+        <dt>Mouth</dt><dd id="dYawn">—</dd>
+        <dt>Head</dt><dd id="dHead">—</dd>
+        <dt>Confidence</dt><dd id="dConf">—</dd>
+        <dt>Calibration</dt><dd id="dCal">—</dd>
+      </dl>
+      <h3>System health</h3>
+      <dl>
+        <dt>Camera</dt><dd id="hCamera">Not connected</dd>
+        <dt>AI model</dt><dd id="hModel">—</dd>
+        <dt>Processing time</dt><dd id="hMs">—</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section data-view="dashboard">
+  <div class="grid">
+    <figure><figcaption>Drowsiness score</figcaption><canvas data-live="score" data-max="100"></canvas></figure>
+    <figure><figcaption>Eye closure duration (s)</figcaption><canvas data-live="closure"></canvas></figure>
+    <figure><figcaption>Blinks in the last minute</figcaption><canvas data-live="blink_rate"></canvas></figure>
+    <figure><figcaption>Yawns in the last 5 minutes</figcaption><canvas data-live="yawn_rate"></canvas></figure>
+    <figure><figcaption>Risk level (0 safe, 1 warning, 2 drowsy)</figcaption><canvas data-live="level" data-max="2"></canvas></figure>
+  </div>
+  <div class="panel scroll"><h3>Recent activity</h3><div id="recent"></div></div>
+</section>
+
+<section data-view="analysis">
+  <h2>AI Analysis</h2>
+  <div class="cards">
+    <div class="card"><b id="aPerclos">—</b><small>PERCLOS, last 60 s</small></div>
+    <div class="card"><b id="aBlink">—</b><small>Blinks per minute</small></div>
+    <div class="card"><b id="aLongest">—</b><small>Longest eye closure</small></div>
+    <div class="card"><b id="aYawns">—</b><small>Yawns this session</small></div>
+  </div>
+  <div class="split">
+    <div class="panel"><h3>Evidence used in the risk score</h3><div id="evidence"></div></div>
+    <div class="panel"><h3>Fatigue forecast</h3>
+      <p id="forecast">Start monitoring to see the trend.</p>
+      <p class="muted">A straight-line projection of the last minute. It is an estimate, not a validated prediction.</p>
+      <h3>Head pose</h3><p id="pose">—</p>
+    </div>
+  </div>
+  <div class="grid">
+    <figure><figcaption>PERCLOS (%)</figcaption><canvas data-live="perclos"></canvas></figure>
+    <figure><figcaption>Head drop from your baseline (degrees)</figcaption><canvas data-live="pitch"></canvas></figure>
+  </div>
+</section>
+
+<section data-view="analytics">
+  <h2>Analytics</h2>
+  <div class="seg"><button data-range="daily" class="on">Daily</button><button data-range="weekly">Weekly</button></div>
+  <div class="cards" id="totals"></div>
+  <div class="grid">
+    <figure><figcaption>Drowsiness alerts</figcaption><canvas id="chAlerts"></canvas></figure>
+    <figure><figcaption>Monitoring minutes</figcaption><canvas id="chMinutes"></canvas></figure>
+    <figure><figcaption>Average risk score</figcaption><canvas id="chScore"></canvas></figure>
+    <figure><figcaption>Peak PERCLOS (%)</figcaption><canvas id="chPerclos"></canvas></figure>
+    <figure><figcaption>Yawns</figcaption><canvas id="chYawns"></canvas></figure>
+  </div>
+</section>
+
+<section data-view="history">
+  <h2>Session History</h2>
+  <div class="panel scroll" id="historyTable"></div>
+  <div id="detail" class="panel" hidden></div>
+</section>
+
+<section data-view="alerts">
+  <h2>Alerts &amp; Notifications</h2>
+  <div class="seg"><button data-sev="" class="on">All</button><button data-sev="Critical">Critical</button><button data-sev="Warning">Warnings</button><button data-sev="Low">Yawns and notices</button></div>
+  <div class="panel scroll" id="alertTable"></div>
+</section>
+
+<section data-view="reports">
+  <h2>Reports</h2>
+  <div class="panel"><h3>Detection performance, all sessions</h3><dl id="performance"></dl>
+    <p class="muted">Accuracy, precision and recall need labelled recordings. See <code>training/evaluate_sessions.py</code>.</p></div>
+  <div class="panel scroll"><h3>Session reports</h3><div id="reportTable"></div></div>
+</section>
+
+<section data-view="settings">
+  <h2>Settings</h2>
+  <form id="settings" class="panel">
+    <label>Driver ID <input name="driver_id" maxlength="32"></label>
+    <label>Camera <select name="camera_id" class="cameras"><option value="">Default camera</option></select></label>
+    <label>Detection sensitivity <select name="sensitivity"><option value="low">Low (fewer alarms)</option><option value="medium">Medium</option><option value="high">High (earlier alarms)</option></select></label>
+    <label>Calibration time, seconds <input name="calibration_seconds" type="number" min="3" max="20"></label>
+    <label>Frames analysed per second <input name="fps" type="number" min="5" max="15"></label>
+    <label>Alarm volume <input name="volume" type="range" min="0" max="1" step="0.05"></label>
+    <label class="check"><input name="sound_enabled" type="checkbox"> Play alarm sound</label>
+    <label class="check"><input name="yawn_sound" type="checkbox"> Short beep when a yawn is detected</label>
+    <button class="primary">Save settings</button> <span id="saved" class="muted"></span>
+    <p class="muted">Sensitivity and calibration apply from the next session.</p>
+  </form>
+</section>
+
+<footer>Video is processed on this computer and is never saved. This is an experimental prototype, not a replacement for rest and safe driving.</footer>
+</main>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/monitoring.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

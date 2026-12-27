@@ -1,0 +1,11 @@
+2026-12-27 11:01:24,652 ERROR Could not load the face model. Delete C:\Users\YUVASRI\Downloads\DriveSafe_AI_Complete\DriveSafe_AI\models\face_landmarker.task and run again.
+Traceback (most recent call last):
+  File "C:\Users\YUVASRI\Downloads\DriveSafe_AI_Complete\DriveSafe_AI\main.py", line 74, in main
+    from detection.face_detection import FaceAnalyzer
+  File "C:\Users\YUVASRI\Downloads\DriveSafe_AI_Complete\DriveSafe_AI\detection\face_detection.py", line 6, in <module>
+    import mediapipe as mp
+  File "C:\Users\YUVASRI\Downloads\DriveSafe_AI_Complete\DriveSafe_AI\.venv\Lib\site-packages\mediapipe\__init__.py", line 15, in <module>
+    from mediapipe.python import *
+  File "C:\Users\YUVASRI\Downloads\DriveSafe_AI_Complete\DriveSafe_AI\.venv\Lib\site-packages\mediapipe\python\__init__.py", line 17, in <module>
+    from mediapipe.python._framework_bindings import model_ckpt_util
+ImportError: DLL load failed while importing _framework_bindings: A dynamic link library (DLL) initialization routine failed.

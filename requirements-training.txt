@@ -1,0 +1,1 @@
+-r requirements.txt\nscikit-learn==1.5.2\njoblib==1.4.2\n

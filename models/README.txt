@@ -1,0 +1,1 @@
+The MediaPipe face_landmarker.task model is downloaded automatically on first startup. Optional eye_model.joblib and four_class_image_classifier.joblib files are created only when you run the corresponding training scripts. No trained model is fabricated or included.
